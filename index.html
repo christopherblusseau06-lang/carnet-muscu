@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Carnet Haut / Bas</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Muscu">
+<meta name="theme-color" content="#EEF0F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1015" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+html,body{margin:0}
+body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+img{max-width:100%}
+[hidden]{display:none!important}
+/* Layout: one-column phone app, sticky header, fixed bottom tab bar, floating rest timer above it */
+:root{
+  --bg:#EEF0F3; --surface:#FFFFFF; --sunk:#E4E8ED; --ink:#12161C; --muted:#5D6775; --line:#D6DBE2;
+  --accent:#1F4FE0; --accent-ink:#FFFFFF; --accent-soft:#E2E9FD;
+  --amber:#B87500; --amber-soft:#FBEFD6; --good:#17824F; --good-soft:#DDF2E7;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1015; --surface:#161A21; --sunk:#1E232C; --ink:#E8ECF1; --muted:#8E98A6; --line:#2A303B;
+  --accent:#6A8DFF; --accent-ink:#0B0E14; --accent-soft:#1C2645;
+  --amber:#F2B44A; --amber-soft:#3A2D12; --good:#4FCB8C; --good-soft:#123323; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1015; --surface:#161A21; --sunk:#1E232C; --ink:#E8ECF1; --muted:#8E98A6; --line:#2A303B;
+  --accent:#6A8DFF; --accent-ink:#0B0E14; --accent-soft:#1C2645;
+  --amber:#F2B44A; --amber-soft:#3A2D12; --good:#4FCB8C; --good-soft:#123323; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:env(safe-area-inset-top,0px) calc(150px + env(safe-area-inset-bottom,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.app{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:14px 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:1px solid var(--line)}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;margin:0;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:30px;line-height:1;text-transform:uppercase}
+h1 span{color:var(--accent)}
+.sub{color:var(--muted);font-size:13px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sync{font-size:11px;color:var(--muted);text-align:right}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center}
+.chip small{color:var(--muted);font-weight:500}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed="true"] small{color:inherit;opacity:.7}
+.hero{display:flex;flex-direction:column;gap:4px}
+.hero h2{font-size:40px;line-height:.95;text-transform:uppercase}
+.hero .meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.warm{background:var(--sunk);border-radius:var(--r);padding:12px 14px;font-size:13px;color:var(--muted);display:flex;gap:10px}
+.warm b{color:var(--ink)}
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.ex.done{border-color:var(--good)}
+.ex-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ex-head h3{font-size:22px;line-height:1.05}
+.ex-target{font-family:var(--f-display);font-size:20px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ex-target small{display:block;font-family:var(--f-body);font-size:11px;font-weight:600;color:var(--muted);text-align:right}
+.tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:var(--sunk);color:var(--muted)}
+.tag.up{background:var(--amber-soft);color:var(--amber)}
+.tag.ok{background:var(--accent-soft);color:var(--accent)}
+.tag.keep{background:var(--sunk);color:var(--muted)}
+.last{font-size:12.5px;color:var(--muted)}
+.last b{color:var(--ink);font-variant-numeric:tabular-nums}
+.tip{font-size:12.5px;color:var(--muted);font-style:italic}
+.sets{display:grid;grid-template-columns:28px 1fr 1fr 48px;gap:6px 8px;align-items:center}
+.sets .h{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sets .n{font-family:var(--f-display);font-weight:700;font-size:18px;color:var(--muted);text-align:center}
+.field{position:relative}
+.field input{width:100%;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:10px 34px 10px 10px;font:600 16px var(--f-body);color:var(--ink);font-variant-numeric:tabular-nums}
+.field input::placeholder{color:var(--muted);opacity:.65}
+.field span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted);pointer-events:none}
+.tick{height:42px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);display:grid;place-items:center}
+.tick svg{width:20px;height:20px;stroke:var(--muted)}
+.tick[aria-pressed="true"]{background:var(--good);border-color:var(--good)}
+.tick[aria-pressed="true"] svg{stroke:var(--surface)}
+.row-done input{border-color:var(--good-soft);background:var(--good-soft)}
+.btn{border:0;border-radius:var(--r);padding:14px 18px;font-weight:700;font-size:15px;background:var(--accent);color:var(--accent-ink);width:100%}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.btn.small{width:auto;padding:8px 12px;font-size:13px;border-radius:9px}
+.btn.danger{background:transparent;color:#C2402E;border:1px solid currentColor}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px}
+.week{display:flex;flex-direction:column;gap:8px}
+.day{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
+.day.rest{background:transparent;border-style:dashed}
+.day.today{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.day .d{font-family:var(--f-display);font-weight:700;font-size:20px;text-transform:uppercase}
+.day .s{font-weight:700}
+.day .f{font-size:12.5px;color:var(--muted)}
+.state{font-size:11px;font-weight:700;padding:4px 8px;border-radius:6px;white-space:nowrap}
+.state.done{background:var(--good-soft);color:var(--good)}
+.state.todo{background:var(--sunk);color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:72px 1fr 56px;gap:10px;align-items:center;font-size:13px}
+.bar .track{height:10px;background:var(--sunk);border-radius:5px;position:relative;overflow:hidden}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:5px}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.bar .v b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.stat .k{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.stat .l{font-size:11.5px;color:var(--muted);margin-top:4px}
+select{width:100%;font:600 15px var(--f-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.chart{width:100%;height:auto;display:block}
+.hist{display:flex;flex-direction:column}
+.hist-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px;align-items:center}
+.hist-row:first-child{border-top:0}
+.hist-row .t{min-width:0}
+.hist-row .t b{display:block}
+.hist-row .t span{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);font-size:13.5px;text-align:center;padding:18px 8px}
+.rules{font-size:13.5px;display:flex;flex-direction:column;gap:6px;margin:0;padding-left:18px}
+.rules li::marker{color:var(--accent)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);
+  padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+nav.tabs button{border:0;background:transparent;padding:8px 4px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--muted)}
+nav.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+.timer{position:fixed;z-index:7;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));
+  max-width:528px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.timer .tt{font-family:var(--f-display);font-weight:800;font-size:34px;line-height:1;font-variant-numeric:tabular-nums;min-width:86px}
+.timer .tl{flex:1;min-width:0;font-size:12px;opacity:.75;line-height:1.25}
+.timer button{border:0;background:rgba(127,127,127,.25);color:inherit;border-radius:9px;padding:8px 10px;font-weight:700;font-size:13px}
+.timer.over{background:var(--good);color:var(--surface)}
+.timer .prog{position:absolute;left:12px;right:12px;bottom:4px;height:3px;border-radius:2px;background:rgba(127,127,127,.3);overflow:hidden}
+.timer .prog i{display:block;height:100%;background:currentColor;opacity:.8}
+.toast{position:fixed;z-index:8;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px}
+.post{display:flex;flex-direction:column;gap:2px;font-size:13px;background:var(--sunk);border-radius:9px;padding:8px 10px}
+.how{border-top:1px solid var(--line);padding-top:8px}
+.how summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--accent);list-style:none;display:flex;align-items:center;gap:6px}
+.how summary::-webkit-details-marker{display:none}
+.how summary::before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--accent-soft);font-size:15px}
+.how[open] summary::before{content:"−"}
+.how-in{font-size:13.5px;display:flex;flex-direction:column;gap:8px;padding-top:8px}
+.how-in p{margin:0}
+.how-in ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.how-in ol li::marker{color:var(--accent);font-weight:700}
+.how-in .avoid{background:var(--amber-soft);border-radius:8px;padding:8px 10px}
+.split{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+@media (prefers-reduced-motion:no-preference){.ex,.tick{transition:border-color .2s,background .2s}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div>
+      <div class="eyebrow">Programme Haut / Bas · 4 séances</div>
+      <h1>Carnet <span>muscu</span></h1>
+    </div>
+    <div class="sync" id="sync">Données sur ce téléphone</div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<div class="timer" id="timer" hidden>
+  <div class="tt" id="tt">0:00</div>
+  <div class="tl" id="tl">Repos</div>
+  <button type="button" id="tMinus" aria-label="Retirer 15 secondes">−15</button>
+  <button type="button" id="tPlus" aria-label="Ajouter 15 secondes">+15</button>
+  <button type="button" id="tStop">OK</button>
+  <div class="prog"><i id="tp"></i></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="in">
+    <button type="button" data-tab="seance"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>Séance</button>
+    <button type="button" data-tab="semaine"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Semaine</button>
+    <button type="button" data-tab="progres"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 16l5-6 4 3 6-8"/></svg>Progrès</button>
+  </div>
+</nav>
+
+<script>
+/* ---------- Programme ---------- */
+const EX = {
+  "incline":      {n:"Développé incliné (machine)", s:4, min:6,  max:10, rest:150, m:"Pecs",    tip:"Banc vers 30°, omoplates serrées, descends contrôlé."},
+  "pulldown-wide":{n:"Tirage vertical prise large", s:3, min:8,  max:12, rest:120, m:"Dos",     tip:"Tire vers le haut des pecs, coudes vers les hanches."},
+  "chest-press":  {n:"Développé couché (machine)",  s:3, min:8,  max:12, rest:120, m:"Pecs",    tip:"Poitrine sortie, pas de rebond en bas."},
+  "row-chest":    {n:"Rowing buste appuyé",         s:3, min:8,  max:12, rest:120, m:"Dos",     tip:"Torse collé au support, serre les omoplates en fin de tirage."},
+  "lat-raise":    {n:"Élévations latérales haltères",s:3,min:12, max:15, rest:75,  m:"Épaules", tip:"Monte jusqu'aux épaules, coudes légèrement fléchis, sans élan."},
+  "tri-rope":     {n:"Extension triceps à la corde",s:3, min:10, max:15, rest:75,  m:"Triceps", tip:"Coudes fixes, écarte la corde en bas."},
+  "shoulder-press":{n:"Développé épaules assis",    s:3, min:6,  max:10, rest:150, m:"Épaules", tip:"Dos plaqué au dossier, ne cambre pas."},
+  "pulldown-close":{n:"Tirage vertical prise serrée",s:3,min:8, max:12, rest:120, m:"Dos",     tip:"Poignée en V, tire vers le sternum."},
+  "dips":         {n:"Dips buste penché",           s:3, min:10, max:15, rest:120, m:"Pecs",    tip:"Penche-toi en avant, descends jusqu'à 90° aux coudes.", bw:true},
+  "straight-arm": {n:"Tirage bras tendus à la corde",s:3,min:12, max:15, rest:75,  m:"Dos",     tip:"Bras tendus, ramène la corde vers les cuisses."},
+  "cable-raise":  {n:"Élévations latérales poulie", s:3, min:12, max:15, rest:75,  m:"Épaules", tip:"Poulie basse, un bras à la fois."},
+  "face-pull":    {n:"Face pull",                   s:3, min:12, max:15, rest:75,  m:"Épaules", tip:"Corde vers les yeux, coudes hauts, ouvre les mains."},
+  "incline-curl": {n:"Curl biceps banc incliné",    s:3, min:10, max:12, rest:75,  m:"Biceps",  tip:"Bras le long du corps, ne remonte pas les coudes."},
+  "db-press":     {n:"Développé couché haltères",   s:3, min:8,  max:12, rest:120, m:"Pecs",    tip:"Charge par haltère. Descends bas, étirement en bas."},
+  "pec-deck":     {n:"Pec deck",                    s:3, min:12, max:15, rest:75,  m:"Pecs",    tip:"Serre 1 s en fin de mouvement."},
+  "cable-row":    {n:"Rowing poulie assis",         s:3, min:10, max:12, rest:120, m:"Dos",     tip:"Dos droit, tire vers le nombril."},
+  "curl":         {n:"Curl biceps",                 s:3, min:10, max:12, rest:75,  m:"Biceps",  tip:"Sans balancer le buste."},
+  "tri-bar":      {n:"Triceps poulie barre",        s:3, min:10, max:12, rest:75,  m:"Triceps", tip:"Coudes collés au corps."},
+  "leg-press":    {n:"Presse à cuisses",            s:4, min:8,  max:12, rest:150, m:"Jambes",  tip:"Descends jusqu'à 90° aux genoux, bas du dos collé."},
+  "leg-curl":     {n:"Leg curl assis",              s:3, min:10, max:12, rest:90,  m:"Jambes",  tip:"Remonte lentement."},
+  "leg-ext":      {n:"Leg extension",               s:3, min:12, max:15, rest:90,  m:"Jambes",  tip:"Marque 1 s en haut."},
+  "calves":       {n:"Mollets machine",             s:3, min:12, max:15, rest:60,  m:"Jambes",  tip:"Amplitude complète, pause en bas."},
+  "abs-machine":  {n:"Abdos machine",               s:3, min:12, max:15, rest:60,  m:"Abdos",   tip:"Enroule le buste, expire en contractant."},
+  "leg-raise":    {n:"Relevés de jambes",           s:3, min:10, max:15, rest:60,  m:"Abdos",   tip:"Sans élan, bassin qui s'enroule en haut.", bw:true}
+};
+/* Poste à chercher en salle (nom affiché sur la machine) + exécution */
+const HOW = {
+  "incline":{post:"« Incline Chest Press » (presse pectoraux inclinée). Sinon : banc incliné + haltères, ou Smith machine.",
+    set:"Règle le siège pour que les poignées arrivent au niveau du haut de ta poitrine.",
+    steps:["Dos et tête collés au dossier, omoplates serrées vers l'arrière et le bas.","Pousse en expirant jusqu'à bras presque tendus, sans verrouiller les coudes.","Redescends en 2 secondes jusqu'à sentir l'étirement des pecs."],
+    avoid:"Épaules qui remontent vers les oreilles, coudes écartés à 90° du corps (garde-les vers 60°)."},
+  "pulldown-wide":{post:"« Lat Pulldown » (poulie haute assise), avec la barre longue.",
+    set:"Bloque tes cuisses sous les boudins, pieds à plat.",
+    steps:["Prise un peu plus large que les épaules, paumes vers l'avant.","Poitrine sortie, buste très légèrement penché en arrière.","Tire la barre vers le haut de la poitrine en descendant les coudes vers les hanches.","Remonte lentement jusqu'à bras presque tendus."],
+    avoid:"Tirer derrière la nuque, balancer le buste pour faire descendre la charge."},
+  "chest-press":{post:"« Chest Press » (presse pectoraux assise, poignées horizontales).",
+    set:"Siège réglé pour que les poignées soient au milieu de ta poitrine.",
+    steps:["Dos collé, omoplates serrées.","Pousse droit devant en expirant.","Reviens lentement jusqu'à sentir l'étirement, sans laisser les charges se toucher."],
+    avoid:"Décoller le dos du dossier en fin de série."},
+  "row-chest":{post:"« Chest Supported Row » ou « Iso-Lateral Row » (rowing avec appui sur le torse). Sinon : « T-Bar Row » avec appui.",
+    set:"Règle le siège ou l'appui pour attraper les poignées bras tendus, torse bien appuyé.",
+    steps:["Torse plaqué contre l'appui pendant toute la série.","Tire les coudes vers l'arrière, près du corps.","Serre les omoplates 1 seconde en fin de mouvement.","Relâche lentement jusqu'à bras tendus."],
+    avoid:"Décoller le torse de l'appui pour tricher."},
+  "lat-raise":{post:"Zone haltères, debout. Charge légère : c'est normal.",
+    set:"Un haltère dans chaque main le long du corps, buste légèrement penché en avant.",
+    steps:["Coudes légèrement fléchis et fixes.","Monte les bras sur les côtés jusqu'à hauteur d'épaules.","Redescends en 2 secondes sans laisser tomber."],
+    avoid:"Prendre de l'élan avec le buste, hausser les épaules, monter plus haut que les épaules."},
+  "tri-rope":{post:"Poulie haute (souvent sur le « Cable Crossover » ou la poulie double), avec la corde.",
+    set:"Face à la poulie, pieds écartés, léger penché en avant.",
+    steps:["Coudes collés aux côtes, ils ne bougent pas.","Pousse la corde vers le bas et écarte les mains en bas.","Remonte jusqu'à avant-bras à l'horizontale, pas plus."],
+    avoid:"Coudes qui avancent, buste qui se penche pour pousser avec le poids du corps."},
+  "shoulder-press":{post:"« Shoulder Press » (presse épaules assise). Sinon : banc à dossier droit + haltères.",
+    set:"Siège réglé pour que les poignées soient à hauteur d'épaules.",
+    steps:["Dos plaqué au dossier, abdos serrés.","Pousse vers le haut en expirant, sans verrouiller les coudes.","Redescends jusqu'à hauteur des oreilles environ."],
+    avoid:"Cambrer le bas du dos pour finir la répétition."},
+  "pulldown-close":{post:"« Lat Pulldown » avec la poignée triangle (prise serrée en V).",
+    set:"Cuisses bloquées sous les boudins.",
+    steps:["Paumes face à face, buste légèrement en arrière.","Tire la poignée vers le sternum, coudes le long du corps.","Remonte lentement jusqu'à bras tendus."],
+    avoid:"Tirer avec les bras seulement : pense à descendre les coudes."},
+  "dips":{post:"Barres parallèles, ou machine « Assisted Dip / Chin » (dips assistés) si tu n'en fais pas encore 10.",
+    set:"Sur la machine assistée, le contrepoids t'aide : plus tu mets de kg, plus c'est facile. Note dans l'appli le lest ajouté (0 au poids du corps).",
+    steps:["Buste penché en avant, jambes légèrement derrière : ça cible les pecs.","Descends jusqu'à ce que tes coudes forment 90°.","Remonte en poussant, sans verrouiller les coudes."],
+    avoid:"Descendre trop bas si tu sens une gêne à l'avant de l'épaule. Dans ce cas, arrête et remplace par du développé."},
+  "straight-arm":{post:"Poulie haute avec la corde (ou la barre droite).",
+    set:"Recule d'un pas, buste penché vers l'avant d'environ 30°.",
+    steps:["Bras quasi tendus, coudes bloqués.","Ramène la corde vers tes cuisses en un arc de cercle.","Remonte lentement jusqu'à sentir l'étirement sous les bras."],
+    avoid:"Plier les coudes : ça devient un exercice de triceps."},
+  "cable-raise":{post:"Poulie basse avec une poignée simple.",
+    set:"De profil à la poulie, le câble passe devant ou derrière toi.",
+    steps:["Tiens la poignée avec la main la plus éloignée de la poulie.","Monte le bras sur le côté jusqu'à hauteur d'épaule.","Redescends lentement. Fais toutes les reps d'un bras, puis l'autre."],
+    avoid:"Pencher le buste pour aider le mouvement."},
+  "face-pull":{post:"Poulie haute réglée à hauteur des yeux, avec la corde. Assis par terre ou debout.",
+    set:"Prends la corde paumes vers le bas, bras tendus devant.",
+    steps:["Tire la corde vers tes yeux en montant les coudes à hauteur d'épaules.","En fin de mouvement, écarte les mains de chaque côté de la tête.","Tiens 1 seconde, puis relâche lentement."],
+    avoid:"Charge trop lourde qui te fait tirer avec le dos : c'est un exercice léger et précis."},
+  "incline-curl":{post:"Banc réglable incliné à 45-60° + haltères.",
+    set:"Assis, dos collé au banc, bras pendants le long du corps.",
+    steps:["Coudes fixes, pointés vers le sol.","Monte les haltères en tournant les paumes vers le haut.","Redescends complètement, bras tendus."],
+    avoid:"Avancer les coudes pour finir la répétition."},
+  "db-press":{post:"Banc plat + haltères.",
+    set:"Haltères posés sur les cuisses, puis allonge-toi en les amenant à la poitrine.",
+    steps:["Omoplates serrées, pieds bien au sol.","Pousse vers le haut en rapprochant légèrement les haltères.","Redescends jusqu'aux côtés de la poitrine, étirement en bas."],
+    avoid:"Laisser les haltères tomber vite en bas. Note la charge d'un seul haltère."},
+  "pec-deck":{post:"« Pec Fly / Rear Delt » (même machine pour les pecs et l'arrière d'épaule).",
+    set:"Siège réglé pour que les poignées soient à hauteur d'épaules, bras parallèles au sol.",
+    steps:["Dos collé, coudes légèrement fléchis.","Rapproche les bras devant toi en serrant les pecs.","Tiens 1 seconde, puis reviens doucement jusqu'à l'étirement."],
+    avoid:"Ouvrir trop loin en arrière : arrête-toi quand les mains sont au niveau du corps."},
+  "cable-row":{post:"« Seated Row » ou « Low Row » (poulie basse assise), poignée triangle.",
+    set:"Pieds sur les cale-pieds, genoux légèrement fléchis.",
+    steps:["Dos droit, poitrine sortie.","Tire la poignée vers le nombril, coudes le long du corps.","Serre les omoplates, puis relâche en gardant le dos droit."],
+    avoid:"Basculer le buste d'avant en arrière à chaque répétition."},
+  "curl":{post:"Haltères, barre EZ, ou machine « Biceps Curl ».",
+    set:"Debout, pieds largeur de hanches.",
+    steps:["Coudes collés au corps.","Monte la charge en contractant les biceps.","Redescends en 2 secondes jusqu'à bras tendus."],
+    avoid:"Balancer le buste pour faire monter la charge."},
+  "tri-bar":{post:"Poulie haute avec la barre droite (ou barre en V).",
+    set:"Face à la poulie, coudes le long du corps.",
+    steps:["Pousse la barre vers le bas jusqu'à bras tendus.","Serre les triceps 1 seconde en bas.","Remonte jusqu'à avant-bras à l'horizontale."],
+    avoid:"Coudes qui remontent ou s'écartent."},
+  "leg-press":{post:"« Leg Press » (presse à cuisses inclinée à 45°).",
+    set:"Pieds au milieu du plateau, écartés largeur de hanches.",
+    steps:["Déverrouille les sécurités, bas du dos bien collé au dossier.","Descends jusqu'à ce que tes genoux forment environ 90°.","Pousse avec les talons, sans verrouiller les genoux en haut."],
+    avoid:"Décoller les fesses en bas, genoux qui rentrent vers l'intérieur."},
+  "leg-curl":{post:"« Seated Leg Curl » (ischios, assis). Sinon : « Lying Leg Curl » (allongé).",
+    set:"Aligne ton genou avec l'axe de rotation de la machine, boudin au-dessus des chevilles.",
+    steps:["Bloque les cuisses avec le boudin du haut.","Ramène les talons vers les fesses.","Remonte lentement, sans laisser claquer la charge."],
+    avoid:"Décoller les hanches du siège."},
+  "leg-ext":{post:"« Leg Extension » (quadriceps, assis).",
+    set:"Genou aligné avec l'axe de la machine, boudin sur le bas des tibias.",
+    steps:["Tiens les poignées latérales.","Tends les jambes et marque 1 seconde en haut.","Redescends en 2 secondes."],
+    avoid:"Donner un coup de jambe pour lancer la charge."},
+  "calves":{post:"« Standing Calf » ou « Seated Calf ». Sinon : sur la presse à cuisses, pointe des pieds en bas du plateau.",
+    set:"Pointe des pieds sur la marche, talons dans le vide.",
+    steps:["Descends les talons au maximum, pause 1 seconde.","Monte sur la pointe des pieds le plus haut possible.","Tiens 1 seconde en haut."],
+    avoid:"Rebondir en bas : c'est l'erreur la plus courante."},
+  "abs-machine":{post:"« Abdominal Crunch » ou « Abdominal » (machine abdos assise).",
+    set:"Règle le siège pour que les poignées ou les boudins soient au niveau des épaules.",
+    steps:["Enroule le buste vers l'avant en expirant.","Contracte les abdos 1 seconde en bas.","Remonte lentement."],
+    avoid:"Tirer avec les bras au lieu d'enrouler le dos."},
+  "leg-raise":{post:"Chaise romaine (« Vertical Knee Raise » / « Captain's Chair »), souvent combinée aux barres de dips.",
+    set:"Avant-bras sur les appuis, dos collé au dossier.",
+    steps:["Monte les genoux vers la poitrine.","En haut, enroule légèrement le bassin vers l'avant.","Redescends lentement sans balancer."],
+    avoid:"Balancer les jambes. Pour progresser : jambes plus tendues ou plus lent."}
+};
+const PROGRAM = [
+  {key:"hautA", label:"Haut A", focus:"Pecs prioritaires",           dow:1, ex:["incline","pulldown-wide","chest-press","row-chest","lat-raise","tri-rope"]},
+  {key:"bas",   label:"Bas + abdos", focus:"Jambes et sangle",       dow:2, ex:["leg-press","leg-curl","leg-ext","calves","abs-machine","leg-raise"]},
+  {key:"hautB", label:"Haut B", focus:"Dos et épaules prioritaires", dow:3, ex:["shoulder-press","pulldown-close","dips","straight-arm","cable-raise","face-pull","incline-curl"]},
+  {key:"hautC", label:"Haut C", focus:"Pecs, épaules, bras",         dow:5, ex:["db-press","pec-deck","cable-row","lat-raise","curl","tri-bar"]}
+];
+const DAYS = ["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"];
+const MUSCLES = ["Pecs","Dos","Épaules","Biceps","Triceps","Jambes","Abdos"];
+
+/* ---------- State ---------- */
+let logs = [];          // {id,date,session,entries:{exId:[{kg,reps}]}}
+let draft = null;       // {session, rows:{exId:[{kg,reps,done}]}}
+let tab = "seance";
+let selSession = null;
+let progEx = "incline";
+let pendingDelete = null;
+const store = {mode:"local", col:null};
+
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+logs = lsGet("cm-logs",[]);
+draft = lsGet("cm-draft",null);
+
+function todaySession(){
+  const dow = new Date().getDay();
+  const s = PROGRAM.find(p=>p.dow===dow);
+  if (s) return s.key;
+  const next = PROGRAM.find(p=>p.dow>dow) || PROGRAM[0];
+  return next.key;
+}
+selSession = draft ? draft.session : todaySession();
+
+/* ---------- Helpers ---------- */
+const $ = s=>document.querySelector(s);
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function fmtKg(v){return (Math.round(v*10)/10).toString().replace(".",",")}
+function sortedLogs(){return [...logs].sort((a,b)=>b.date.localeCompare(a.date))}
+function lastFor(exId){for(const l of sortedLogs()){const e=l.entries&&l.entries[exId];if(e&&e.length)return {date:l.date,sets:e}}return null}
+function hint(exId){
+  const ex=EX[exId], last=lastFor(exId);
+  if(!last) return {cls:"keep",t:"Première fois"};
+  const reps=last.sets.map(s=>s.reps);
+  if(last.sets.length>=ex.s && reps.every(r=>r>=ex.max)) return {cls:"up",t:ex.bw?"Ajoute du lest ou ralentis":"Monte la charge"};
+  if(reps.some(r=>r<ex.min)) return {cls:"keep",t:"Garde la charge"};
+  return {cls:"ok",t:"Vise +1 rép."};
+}
+function weekStart(d=new Date()){const x=new Date(d);const day=(x.getDay()+6)%7;x.setHours(0,0,0,0);x.setDate(x.getDate()-day);return x}
+function relDate(iso){const d=new Date(iso);return d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,2200)}
+
+function ensureDraft(){
+  if(draft && draft.session===selSession) return draft;
+  const p=PROGRAM.find(x=>x.key===selSession);
+  const rows={};
+  p.ex.forEach(id=>{rows[id]=Array.from({length:EX[id].s},()=>({kg:"",reps:"",done:false}))});
+  return {session:selSession,rows,fresh:true};
+}
+function saveDraft(){ if(draft){draft.fresh=false;lsSet("cm-draft",draft)} else { try{localStorage.removeItem("cm-draft")}catch(e){} } }
+
+/* ---------- Views ---------- */
+function viewSeance(){
+  const p=PROGRAM.find(x=>x.key===selSession);
+  const d = (draft && draft.session===selSession) ? draft : ensureDraft();
+  const doneSets = Object.values(d.rows).flat().filter(r=>r.done).length;
+  const totalSets = Object.values(d.rows).flat().length;
+  const otherDraft = draft && draft.session!==selSession;
+  let h = `<div class="chips" role="group" aria-label="Choisir la séance">${PROGRAM.map(s=>`<button type="button" class="chip" data-sess="${s.key}" aria-pressed="${s.key===selSession}">${esc(s.label)} <small>${DAYS[s.dow]}</small></button>`).join("")}</div>`;
+  h += `<section class="hero"><div class="eyebrow">${DAYS[p.dow]} · ${p.ex.length} exercices · ~45 min</div><h2>${esc(p.label)}</h2><div class="meta"><span>${esc(p.focus)}</span><span>${doneSets}/${totalSets} séries faites</span></div></section>`;
+  if(otherDraft) h+=`<div class="warm">Une séance <b>${esc(PROGRAM.find(x=>x.key===draft.session).label)}</b> est en cours. Commencer celle-ci l'effacera.</div>`;
+  h += `<div class="warm"><span>Échauffement 10 min : 5 min de vélo ou rameur, puis 2 séries légères du premier exercice.</span></div>`;
+  p.ex.forEach(id=>{
+    const ex=EX[id], last=lastFor(id), hn=hint(id), rows=d.rows[id];
+    const allDone=rows.every(r=>r.done);
+    h+=`<article class="ex${allDone?" done":""}">
+      <div class="ex-head"><div style="min-width:0"><div class="eyebrow">${ex.m}</div><h3>${esc(ex.n)}</h3></div>
+      <div class="ex-target">${ex.s} × ${ex.min}-${ex.max}<small>repos ${Math.floor(ex.rest/60)}:${String(ex.rest%60).padStart(2,"0")}</small></div></div>
+      <div class="tags"><span class="tag ${hn.cls}">${hn.t}</span>${last?`<span class="last">Dernière fois : <b>${last.sets.map(s=>(ex.bw&&!s.kg?"PDC":fmtKg(s.kg)+" kg")+" × "+s.reps).join(" · ")}</b></span>`:""}</div>
+      <div class="sets"><span class="h">Série</span><span class="h">${ex.bw?"Lest":"Charge"}</span><span class="h">Reps</span><span></span>
+      ${rows.map((r,i)=>{
+        const ph = last && last.sets[i] ? last.sets[i] : (last? last.sets[last.sets.length-1] : null);
+        const kgPh = ph ? fmtKg(ph.kg) : (ex.bw?"0":"");
+        const repPh = ex.min+"-"+ex.max;
+        return `<span class="n">${i+1}</span>
+        <label class="field${r.done?" row-done":""}"><input id="kg-${id}-${i}" inputmode="decimal" aria-label="Charge série ${i+1}" data-ex="${id}" data-i="${i}" data-f="kg" value="${esc(r.kg)}" placeholder="${kgPh}"><span>kg</span></label>
+        <label class="field${r.done?" row-done":""}"><input id="rp-${id}-${i}" inputmode="numeric" aria-label="Répétitions série ${i+1}" data-ex="${id}" data-i="${i}" data-f="reps" value="${esc(r.reps)}" placeholder="${repPh}"><span>rép</span></label>
+        <button type="button" class="tick" aria-label="Valider la série ${i+1}" aria-pressed="${r.done}" data-tick="${id}" data-i="${i}"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`}).join("")}
+      </div>
+      ${howBlock(id)}
+    </article>`;
+  });
+  h += `<button type="button" class="btn" id="finish">Terminer et enregistrer la séance</button>`;
+  if(draft && draft.session===selSession && !draft.fresh) h+=`<button type="button" class="btn ghost" id="discard">Abandonner la séance en cours</button>`;
+  h += `<section class="card"><h3 style="font-size:20px">Les règles du programme</h3><ul class="rules">
+    <li>Finis chaque série à 1 à 3 répétitions de l'échec.</li>
+    <li>Toutes les séries au haut de la fourchette : augmente la charge la séance suivante (+1 à 2,5 kg).</li>
+    <li>Repos : le minuteur se lance quand tu valides une série.</li>
+    <li>Footing facile le week-end si tu veux, jamais juste avant la séance Bas.</li></ul></section>`;
+  return h;
+}
+
+function howBlock(id){
+  const h=HOW[id]; if(!h) return `<div class="tip">${esc(EX[id].tip)}</div>`;
+  const open=openHow.has(id);
+  return `<div class="post"><span class="eyebrow">Poste</span><span>${esc(h.post)}</span></div>
+  <details class="how" data-how="${id}"${open?" open":""}><summary>Comment bien le faire</summary>
+    <div class="how-in">
+      <p><b>Réglage.</b> ${esc(h.set)}</p>
+      <ol>${h.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+      <p class="avoid"><b>À éviter.</b> ${esc(h.avoid)}</p>
+    </div></details>`;
+}
+const openHow=new Set();
+
+function viewSemaine(){
+  const ws=weekStart(), now=new Date();
+  const weekLogs=logs.filter(l=>new Date(l.date)>=ws);
+  const order=[1,2,3,4,5,6,0];
+  let h=`<section class="hero"><div class="eyebrow">Semaine du ${ws.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}</div><h2>Ta semaine</h2></section><div class="week">`;
+  order.forEach(dow=>{
+    const s=PROGRAM.find(p=>p.dow===dow);
+    const isToday=now.getDay()===dow;
+    if(s){
+      const done=weekLogs.some(l=>l.session===s.key);
+      h+=`<div class="day${isToday?" today":""}"><div class="d">${DAYS[dow]}</div><div><div class="s">${esc(s.label)}</div><div class="f">${esc(s.focus)}</div></div><span class="state ${done?"done":"todo"}">${done?"Fait":"À faire"}</span></div>`;
+    } else {
+      const f = (dow===6||dow===0)?"Repos · footing facile possible":"Repos";
+      h+=`<div class="day rest${isToday?" today":""}"><div class="d">${DAYS[dow]}</div><div><div class="s">Repos</div><div class="f">${f}</div></div><span></span></div>`;
+    }
+  });
+  h+=`</div>`;
+  // volume par muscle
+  const planned={}, done={};
+  MUSCLES.forEach(m=>{planned[m]=0;done[m]=0});
+  PROGRAM.forEach(p=>p.ex.forEach(id=>planned[EX[id].m]+=EX[id].s));
+  weekLogs.forEach(l=>Object.entries(l.entries).forEach(([id,sets])=>{if(EX[id])done[EX[id].m]+=sets.length}));
+  const mx=Math.max(...MUSCLES.map(m=>planned[m]));
+  h+=`<section class="card"><div class="split"><h3 style="font-size:22px">Séries par muscle</h3><span class="sub">faites / prévues</span></div><div class="bars">${MUSCLES.map(m=>`<div class="bar"><span>${m}</span><div class="track" role="img" aria-label="${m} : ${done[m]} séries sur ${planned[m]}"><div class="fill" style="width:${Math.min(100,done[m]/mx*100)}%"></div><div style="position:absolute;top:0;bottom:0;left:${planned[m]/mx*100}%;width:2px;background:var(--muted);opacity:.5"></div></div><span class="v"><b>${done[m]}</b> / ${planned[m]}</span></div>`).join("")}</div>
+  <div class="sub">Le trait marque l'objectif hebdo. Les pecs sont ton point faible : ils ont le plus de volume.</div></section>`;
+  return h;
+}
+
+function viewProgres(){
+  const all=sortedLogs();
+  const ws=weekStart(); const month=new Date(); month.setDate(1); month.setHours(0,0,0,0);
+  const nMonth=all.filter(l=>new Date(l.date)>=month).length;
+  const nWeek=all.filter(l=>new Date(l.date)>=ws).length;
+  const usedIds=Object.keys(EX);
+  let h=`<section class="hero"><div class="eyebrow">Suivi</div><h2>Progrès</h2></section>
+  <div class="stats"><div class="stat"><div class="k">${nWeek}/4</div><div class="l">séances cette semaine</div></div><div class="stat"><div class="k">${nMonth}</div><div class="l">séances ce mois</div></div><div class="stat"><div class="k">${all.length}</div><div class="l">séances au total</div></div></div>
+  <label class="eyebrow" for="progEx">Exercice</label>
+  <select id="progEx">${PROGRAM.map(p=>`<optgroup label="${esc(p.label)}">${p.ex.map(id=>`<option value="${id}"${id===progEx?" selected":""}>${esc(EX[id].n)}</option>`).join("")}</optgroup>`).join("")}</select>`;
+  const pts=[...all].reverse().filter(l=>l.entries[progEx]&&l.entries[progEx].length).map(l=>{
+    const sets=l.entries[progEx]; const top=sets.reduce((a,b)=>(b.kg>a.kg||(b.kg===a.kg&&b.reps>a.reps))?b:a);
+    return {date:l.date,kg:top.kg,reps:top.reps,vol:sets.reduce((s,x)=>s+x.kg*x.reps,0)};
+  });
+  h+=`<section class="card"><div class="split"><h3 style="font-size:22px">Charge max par séance</h3><span class="sub">kg</span></div>${chart(pts)}</section>`;
+  h+=`<section class="card"><h3 style="font-size:22px">Historique</h3><div class="hist">`;
+  if(!all.length) h+=`<div class="empty">Aucune séance enregistrée. Termine ta première séance dans l'onglet Séance.</div>`;
+  all.slice(0,30).forEach(l=>{
+    const p=PROGRAM.find(x=>x.key===l.session);
+    const nSets=Object.values(l.entries).flat().length;
+    const confirm=pendingDelete===l.id;
+    h+=`<div class="hist-row"><div class="t"><b>${esc(p?p.label:l.session)}</b><span>${relDate(l.date)} · ${nSets} séries</span></div><button type="button" class="btn small ${confirm?"danger":"ghost"}" data-del="${l.id}">${confirm?"Confirmer":"Supprimer"}</button></div>`;
+  });
+  h+=`</div></section>`;
+  h+=`<section class="card"><h3 style="font-size:22px">Sauvegarde</h3><div class="sub">Tes séances sont enregistrées sur ce téléphone. Exporte une sauvegarde de temps en temps (dans Fichiers ou iCloud) pour ne rien perdre si tu changes de téléphone.</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn small" id="exportBtn">Exporter</button><button type="button" class="btn small ghost" id="importBtn">Importer</button><input type="file" id="importFile" accept="application/json,.json" hidden></div></section>`;
+  return h;
+}
+
+function chart(pts){
+  if(pts.length<2) return `<div class="empty">${pts.length?"Encore une séance sur cet exercice pour voir la courbe. Dernière : "+fmtKg(pts[0].kg)+" kg × "+pts[0].reps+".":"Pas encore de données sur cet exercice."}</div>`;
+  const W=340,H=170,pl=34,pr=12,pt=14,pb=26;
+  const ys=pts.map(p=>p.kg); let lo=Math.min(...ys), hi=Math.max(...ys);
+  if(hi===lo){hi+=5;lo=Math.max(0,lo-5)}
+  const pad=(hi-lo)*.15; lo=Math.max(0,lo-pad); hi+=pad;
+  const x=i=>pl+i*(W-pl-pr)/(pts.length-1), y=v=>pt+(hi-v)*(H-pt-pb)/(hi-lo);
+  const ticks=[lo,(lo+hi)/2,hi];
+  const line=pts.map((p,i)=>`${i?"L":"M"}${x(i).toFixed(1)},${y(p.kg).toFixed(1)}`).join("");
+  const area=line+`L${x(pts.length-1).toFixed(1)},${H-pb}L${pl},${H-pb}Z`;
+  const last=pts[pts.length-1];
+  const first=new Date(pts[0].date).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+  const end=new Date(last.date).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution de la charge maximale">
+    ${ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" stroke-width="1"/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end" font-size="10" fill="var(--muted)">${Math.round(t)}</text>`).join("")}
+    <path d="${area}" fill="var(--accent)" opacity=".12"/>
+    <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.kg)}" r="${i===pts.length-1?5:3}" fill="${i===pts.length-1?"var(--accent)":"var(--surface)"}" stroke="var(--accent)" stroke-width="2"/>`).join("")}
+    <text x="${pl}" y="${H-8}" font-size="10" fill="var(--muted)">${first}</text>
+    <text x="${W-pr}" y="${H-8}" font-size="10" text-anchor="end" fill="var(--muted)">${end} · ${fmtKg(last.kg)} kg × ${last.reps}</text>
+  </svg>`;
+}
+
+function render(){
+  const v=$("#view");
+  v.innerHTML = tab==="seance"?viewSeance():tab==="semaine"?viewSemaine():viewProgres();
+  v.style.display="flex";v.style.flexDirection="column";v.style.gap="16px";
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===tab?"page":"false"));
+}
+
+/* ---------- Timer ---------- */
+let tEnd=0,tTotal=0,tInt=null,actx=null;
+function startTimer(sec,label){
+  tTotal=sec; tEnd=Date.now()+sec*1000; $("#tl").textContent=label; $("#timer").hidden=false; $("#timer").classList.remove("over");
+  clearInterval(tInt); tInt=setInterval(tick,250); tick();
+}
+function tick(){
+  const left=Math.round((tEnd-Date.now())/1000);
+  const a=Math.abs(left);
+  $("#tt").textContent=(left<0?"+":"")+Math.floor(a/60)+":"+String(a%60).padStart(2,"0");
+  $("#tp").style.width=Math.max(0,Math.min(100,(1-left/tTotal)*100))+"%";
+  if(left<=0 && !$("#timer").classList.contains("over")){
+    $("#timer").classList.add("over"); $("#tl").textContent="Repos terminé · série suivante";
+    beep(); try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+  }
+}
+function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.3,actx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.6)}catch(e){}}
+$("#tPlus").onclick=()=>{tEnd+=15000;tTotal+=15;$("#timer").classList.remove("over");tick()};
+$("#tMinus").onclick=()=>{tEnd-=15000;tick()};
+$("#tStop").onclick=()=>{clearInterval(tInt);$("#timer").hidden=true};
+
+/* ---------- Events ---------- */
+document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.tab;pendingDelete=null;render();window.scrollTo(0,0)});
+
+$("#view").addEventListener("click",async e=>{
+  const sess=e.target.closest("[data-sess]");
+  if(sess){selSession=sess.dataset.sess;render();return}
+  const t=e.target.closest("[data-tick]");
+  if(t){
+    try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)()}catch(err){}
+    if(!draft||draft.session!==selSession) draft=ensureDraft();
+    const id=t.dataset.tick,i=+t.dataset.i,ex=EX[id],r=draft.rows[id][i];
+    if(!r.done){
+      const kgIn=$(`#kg-${id}-${i}`),rpIn=$(`#rp-${id}-${i}`);
+      if(r.kg==="") r.kg = kgIn.placeholder || (ex.bw?"0":"");
+      if(r.reps==="") r.reps = String(ex.max);
+      if(r.kg===""){kgIn.focus();toast("Indique la charge de cette série");return}
+      r.done=true; saveDraft(); render();
+      const allDone=draft.rows[id].every(x=>x.done);
+      startTimer(allDone?120:ex.rest, allDone?"Exercice terminé · change de poste":`${ex.n} · série ${i+2}`);
+    } else { r.done=false; saveDraft(); render(); }
+    return;
+  }
+  if(e.target.id==="finish"){
+    const d=draft&&draft.session===selSession?draft:null;
+    const entries={};
+    if(d) Object.entries(d.rows).forEach(([id,rows])=>{const s=rows.filter(r=>r.done).map(r=>({kg:parseFloat(String(r.kg).replace(",","."))||0,reps:parseInt(r.reps)||0}));if(s.length)entries[id]=s});
+    if(!Object.keys(entries).length){toast("Valide au moins une série avant de terminer");return}
+    const log={id:"w"+Date.now(),date:new Date().toISOString(),session:selSession,entries};
+    logs.push(log); lsSet("cm-logs",logs); draft=null; saveDraft();
+    clearInterval(tInt); $("#timer").hidden=true;
+    render(); window.scrollTo(0,0); toast("Séance enregistrée");
+    await remoteSave(log);
+    return;
+  }
+  if(e.target.id==="discard"){draft=null;saveDraft();render();toast("Séance abandonnée");return}
+  const del=e.target.closest("[data-del]");
+  if(del){
+    const id=del.dataset.del;
+    if(pendingDelete!==id){pendingDelete=id;render();return}
+    pendingDelete=null; logs=logs.filter(l=>l.id!==id); lsSet("cm-logs",logs); render(); toast("Séance supprimée");
+    if(store.col){try{await store.col.doc(id).delete()}catch(err){}}
+  }
+});
+$("#view").addEventListener("input",e=>{
+  const i=e.target.closest("input[data-ex]"); if(!i)return;
+  if(!draft||draft.session!==selSession) draft=ensureDraft();
+  draft.rows[i.dataset.ex][+i.dataset.i][i.dataset.f]=i.value.trim();
+  saveDraft();
+});
+$("#view").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.how){d.open?openHow.add(d.dataset.how):openHow.delete(d.dataset.how)}},true);
+$("#view").addEventListener("change",e=>{if(e.target.id==="progEx"){progEx=e.target.value;render()}});
+
+/* ---------- Sauvegarde ---------- */
+async function remoteSave(){}
+function exportData(){
+  const json=JSON.stringify({app:"carnet-muscu",v:1,exported:new Date().toISOString(),logs},null,1);
+  const name="carnet-muscu-"+new Date().toISOString().slice(0,10)+".json";
+  try{
+    const file=new File([json],name,{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:"Sauvegarde Carnet muscu"}).catch(()=>{});return}
+  }catch(e){}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([json],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+function importData(file){
+  const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.logs))throw 0;
+    const ids=new Set(logs.map(l=>l.id));let n=0;d.logs.forEach(l=>{if(l&&l.id&&l.entries&&!ids.has(l.id)){logs.push(l);n++}});
+    lsSet("cm-logs",logs);render();toast(n+" séance(s) importée(s)")}catch(e){toast("Fichier non reconnu : choisis une sauvegarde du carnet")}};
+  r.readAsText(file);
+}
+document.addEventListener("click",e=>{if(e.target.id==="exportBtn")exportData();if(e.target.id==="importBtn")$("#importFile").click()});
+document.addEventListener("change",e=>{if(e.target.id==="importFile"&&e.target.files[0]){importData(e.target.files[0]);e.target.value=""}});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+render();
+</script>
+
+</body>
+</html>
