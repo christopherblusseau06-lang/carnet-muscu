@@ -383,6 +383,7 @@ function saveDraft(){ if(draft){draft.fresh=false;lsSet("cm-draft",draft)} else 
 function viewSeance(){
   const p=PROGRAM.find(x=>x.key===selSession);
   const d = (draft && draft.session===selSession) ? draft : ensureDraft();
+  p.ex.forEach(id=>{ if(!d.rows[id]) d.rows[id]=Array.from({length:EX[id].s},()=>({kg:"",reps:"",done:false})) });
   const doneSets = Object.values(d.rows).flat().filter(r=>r.done).length;
   const totalSets = Object.values(d.rows).flat().length;
   const otherDraft = draft && draft.session!==selSession;
