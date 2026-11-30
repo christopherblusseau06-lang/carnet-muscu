@@ -195,7 +195,7 @@ const EX = {
   "chest-press":  {n:"Développé couché (machine)",  s:3, min:8,  max:12, rest:120, m:"Pecs",    tip:"Poitrine sortie, pas de rebond en bas."},
   "row-chest":    {n:"Rowing buste appuyé",         s:3, min:8,  max:12, rest:120, m:"Dos",     tip:"Torse collé au support, serre les omoplates en fin de tirage."},
   "lat-raise":    {n:"Élévations latérales haltères",s:3,min:12, max:15, rest:75,  m:"Épaules", tip:"Monte jusqu'aux épaules, coudes légèrement fléchis, sans élan."},
-  "tri-rope":     {n:"Extension triceps à la corde",s:3, min:10, max:15, rest:75,  m:"Triceps", tip:"Coudes fixes, écarte la corde en bas."},
+  "tri-rope":     {n:"Extension triceps à la corde",s:3, min:10, max:15, rest:75,  m:"Triceps", tip:"Coudes fixes, écarte la corde en bas. Dans Haut A, enchaîne chaque série avec une série d'élévations latérales, puis repos."},
   "shoulder-press":{n:"Développé épaules assis",    s:3, min:6,  max:10, rest:150, m:"Épaules", tip:"Dos plaqué au dossier, ne cambre pas."},
   "pulldown-close":{n:"Tirage vertical prise serrée",s:3,min:8, max:12, rest:120, m:"Dos",     tip:"Poignée en V, tire vers le sternum."},
   "dips":         {n:"Dips buste penché",           s:3, min:10, max:15, rest:120, m:"Pecs",    tip:"Penche-toi en avant, descends jusqu'à 90° aux coudes.", bw:true},
@@ -320,7 +320,7 @@ const HOW = {
     avoid:"Balancer les jambes. Pour progresser : jambes plus tendues ou plus lent. Pas de chaise romaine dans ta salle ? Fais-le allongé sur un banc plat ou au sol : dos collé, jambes montées à la verticale puis redescendues lentement, sans toucher le sol."}
 };
 const PROGRAM = [
-  {key:"hautA", label:"Haut A", focus:"Pecs prioritaires",           dow:1, ex:["incline","pulldown-wide","chest-press","cable-fly","row-chest","tri-rope"]},
+  {key:"hautA", label:"Haut A", focus:"Pecs prioritaires",           dow:1, ex:["incline","pulldown-wide","chest-press","cable-fly","row-chest","tri-rope","lat-raise"]},
   {key:"bas",   label:"Bas + abdos", focus:"Jambes et sangle",       dow:2, ex:["leg-press","leg-curl","leg-ext","calves","abs-machine","leg-raise"]},
   {key:"hautB", label:"Haut B", focus:"Dos et épaules prioritaires", dow:3, ex:["shoulder-press","pulldown-close","dips","straight-arm","cable-raise","face-pull","incline-curl"]},
   {key:"hautC", label:"Haut C", focus:"Pecs, épaules, bras",         dow:5, ex:["db-press","pec-deck","cable-row","lat-raise","curl","tri-bar"]}
