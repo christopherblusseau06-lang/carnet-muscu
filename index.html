@@ -203,6 +203,7 @@ const EX = {
   "cable-raise":  {n:"Élévations latérales poulie", s:3, min:12, max:15, rest:75,  m:"Épaules", tip:"Poulie basse, un bras à la fois."},
   "face-pull":    {n:"Face pull",                   s:3, min:12, max:15, rest:75,  m:"Épaules", tip:"Corde vers les yeux, coudes hauts, ouvre les mains."},
   "incline-curl": {n:"Curl biceps banc incliné",    s:3, min:10, max:12, rest:75,  m:"Biceps",  tip:"Bras le long du corps, ne remonte pas les coudes."},
+  "cable-fly":    {n:"Écarté poulie basse vers le haut", s:3, min:12, max:15, rest:75, m:"Pecs", tip:"Poulies basses, monte les mains vers le haut de la poitrine."},
   "db-press":     {n:"Développé couché haltères",   s:3, min:8,  max:12, rest:120, m:"Pecs",    tip:"Charge par haltère. Descends bas, étirement en bas."},
   "pec-deck":     {n:"Pec deck",                    s:3, min:12, max:15, rest:75,  m:"Pecs",    tip:"Serre 1 s en fin de mouvement."},
   "cable-row":    {n:"Rowing poulie assis",         s:3, min:10, max:12, rest:120, m:"Dos",     tip:"Dos droit, tire vers le nombril."},
@@ -256,7 +257,7 @@ const HOW = {
   "straight-arm":{post:"Poulie haute avec la corde (ou la barre droite).",
     set:"Recule d'un pas, buste penché vers l'avant d'environ 30°.",
     steps:["Bras quasi tendus, coudes bloqués.","Ramène la corde vers tes cuisses en un arc de cercle.","Remonte lentement jusqu'à sentir l'étirement sous les bras."],
-    avoid:"Plier les coudes : ça devient un exercice de triceps."},
+    avoid:"Plier les coudes : ça devient un exercice de triceps. Si tes triceps brûlent, la charge est trop lourde : baisse-la et pense à descendre les bras comme deux bâtons, en serrant le dos 1 seconde en bas."},
   "cable-raise":{post:"Poulie basse avec une poignée simple.",
     set:"De profil à la poulie, le câble passe devant ou derrière toi.",
     steps:["Tiens la poignée avec la main la plus éloignée de la poulie.","Monte le bras sur le côté jusqu'à hauteur d'épaule.","Redescends lentement. Fais toutes les reps d'un bras, puis l'autre."],
@@ -269,6 +270,10 @@ const HOW = {
     set:"Assis, dos collé au banc, bras pendants le long du corps.",
     steps:["Coudes fixes, pointés vers le sol.","Monte les haltères en tournant les paumes vers le haut.","Redescends complètement, bras tendus."],
     avoid:"Avancer les coudes pour finir la répétition."},
+  "cable-fly":{post:"« Cable Crossover » ou « Dual Adjustable Pulley » : les deux poulies réglées en position basse, avec les poignées simples.",
+    set:"Place-toi au centre, un pied légèrement devant l'autre, buste droit ou très légèrement penché en avant.",
+    steps:["Bras presque tendus sur les côtés, coudes légèrement fléchis et fixes.","Monte les mains en arc de cercle vers le haut de la poitrine, jusqu'à ce qu'elles se rejoignent à hauteur du menton.","Serre les pecs 1 seconde en haut.","Redescends lentement jusqu'à sentir l'étirement des pecs."],
+    avoid:"Plier les coudes pour pousser (ça devient un développé), ou monter les épaules vers les oreilles. Si une seule poulie est libre, fais un bras après l'autre."},
   "db-press":{post:"Banc plat + haltères.",
     set:"Haltères posés sur les cuisses, puis allonge-toi en les amenant à la poitrine.",
     steps:["Omoplates serrées, pieds bien au sol.","Pousse vers le haut en rapprochant légèrement les haltères.","Redescends jusqu'aux côtés de la poitrine, étirement en bas."],
@@ -312,10 +317,10 @@ const HOW = {
   "leg-raise":{post:"Chaise romaine (« Vertical Knee Raise » / « Captain's Chair »), souvent combinée aux barres de dips.",
     set:"Avant-bras sur les appuis, dos collé au dossier.",
     steps:["Monte les genoux vers la poitrine.","En haut, enroule légèrement le bassin vers l'avant.","Redescends lentement sans balancer."],
-    avoid:"Balancer les jambes. Pour progresser : jambes plus tendues ou plus lent."}
+    avoid:"Balancer les jambes. Pour progresser : jambes plus tendues ou plus lent. Pas de chaise romaine dans ta salle ? Fais-le allongé sur un banc plat ou au sol : dos collé, jambes montées à la verticale puis redescendues lentement, sans toucher le sol."}
 };
 const PROGRAM = [
-  {key:"hautA", label:"Haut A", focus:"Pecs prioritaires",           dow:1, ex:["incline","pulldown-wide","chest-press","row-chest","lat-raise","tri-rope"]},
+  {key:"hautA", label:"Haut A", focus:"Pecs prioritaires",           dow:1, ex:["incline","pulldown-wide","chest-press","cable-fly","row-chest","lat-raise","tri-rope"]},
   {key:"bas",   label:"Bas + abdos", focus:"Jambes et sangle",       dow:2, ex:["leg-press","leg-curl","leg-ext","calves","abs-machine","leg-raise"]},
   {key:"hautB", label:"Haut B", focus:"Dos et épaules prioritaires", dow:3, ex:["shoulder-press","pulldown-close","dips","straight-arm","cable-raise","face-pull","incline-curl"]},
   {key:"hautC", label:"Haut C", focus:"Pecs, épaules, bras",         dow:5, ex:["db-press","pec-deck","cable-row","lat-raise","curl","tri-bar"]}
