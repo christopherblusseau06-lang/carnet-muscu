@@ -251,7 +251,7 @@ const HOW = {
     steps:["Paumes face à face, buste légèrement en arrière.","Tire la poignée vers le sternum, coudes le long du corps.","Remonte lentement jusqu'à bras tendus."],
     avoid:"Tirer avec les bras seulement : pense à descendre les coudes."},
   "dips":{post:"Barres parallèles, ou machine « Assisted Dip / Chin » (dips assistés) si tu n'en fais pas encore 10.",
-    set:"Sur la machine assistée, le contrepoids t'aide : plus tu mets de kg, plus c'est facile. Note dans l'appli le lest ajouté (0 au poids du corps).",
+    set:"Sur la machine assistée, le contrepoids t'aide : plus tu mets de kg, plus c'est facile. Dans l'appli, note 0 kg au poids du corps ou en assisté, et le lest si tu en ajoutes. En assisté, ton objectif est de baisser l'assistance d'une séance à l'autre.",
     steps:["Buste penché en avant, jambes légèrement derrière : ça cible les pecs.","Descends jusqu'à ce que tes coudes forment 90°.","Remonte en poussant, sans verrouiller les coudes."],
     avoid:"Descendre trop bas si tu sens une gêne à l'avant de l'épaule. Dans ce cas, arrête et remplace par du développé."},
   "straight-arm":{post:"Poulie haute avec la corde (ou la barre droite).",
@@ -260,7 +260,7 @@ const HOW = {
     avoid:"Plier les coudes : ça devient un exercice de triceps. Si tes triceps brûlent, la charge est trop lourde : baisse-la et pense à descendre les bras comme deux bâtons, en serrant le dos 1 seconde en bas."},
   "cable-raise":{post:"Poulie basse avec une poignée simple.",
     set:"De profil à la poulie, le câble passe devant ou derrière toi.",
-    steps:["Tiens la poignée avec la main la plus éloignée de la poulie.","Monte le bras sur le côté jusqu'à hauteur d'épaule.","Redescends lentement. Fais toutes les reps d'un bras, puis l'autre."],
+    steps:["Tiens la poignée avec la main la plus éloignée de la poulie.","Monte le bras sur le côté jusqu'à hauteur d'épaule.","Redescends lentement. Fais toutes les reps d'un bras, puis l'autre. Note les reps d'un seul bras."],
     avoid:"Pencher le buste pour aider le mouvement."},
   "face-pull":{post:"Poulie haute réglée à hauteur des yeux, avec la corde. Assis par terre ou debout.",
     set:"Prends la corde paumes vers le bas, bras tendus devant.",
@@ -325,6 +325,16 @@ const PROGRAM = [
   {key:"hautB", label:"Haut B", focus:"Dos et épaules prioritaires", dow:3, ex:["shoulder-press","pulldown-close","dips","straight-arm","cable-raise","face-pull","incline-curl"]},
   {key:"hautC", label:"Haut C", focus:"Pecs, épaules, bras",         dow:5, ex:["db-press","pec-deck","cable-row","lat-raise","curl","tri-bar"]}
 ];
+const PAIRS = {hautA:{"tri-rope":"lat-raise"}}; // 1er exercice -> enchaîné avec
+function estimate(p){ // minutes : 5 min d'échauffement + séries (45 s) + repos + 1 min 30 de changement de poste
+  const pairs=PAIRS[p.key]||{}, firsts=Object.keys(pairs), seconds=Object.values(pairs);
+  let t=300;
+  p.ex.forEach(id=>{const e=EX[id],uni=id==="cable-raise"?2:1;
+    const rest=firsts.includes(id)?20:e.rest;
+    t+=e.s*45*uni+(e.s-1)*rest+(firsts.includes(id)?20:90);
+    if(seconds.includes(id)) t-=0;});
+  return Math.round(t/60/5)*5;
+}
 const DAYS = ["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"];
 const MUSCLES = ["Pecs","Dos","Épaules","Biceps","Triceps","Jambes","Abdos"];
 
@@ -362,7 +372,7 @@ function hint(exId){
   const ex=EX[exId], last=lastFor(exId);
   if(!last) return {cls:"keep",t:"Première fois"};
   const reps=last.sets.map(s=>s.reps);
-  if(last.sets.length>=ex.s && reps.every(r=>r>=ex.max)) return {cls:"up",t:ex.bw?"Ajoute du lest ou ralentis":"Monte la charge"};
+  if(last.sets.length>=ex.s && reps.every(r=>r>=ex.max)) return {cls:"up",t:ex.bw?"Ajoute du lest, ou baisse l'assistance":"Monte la charge"};
   if(reps.some(r=>r<ex.min)) return {cls:"keep",t:"Garde la charge"};
   return {cls:"ok",t:"Vise +1 rép."};
 }
@@ -388,9 +398,9 @@ function viewSeance(){
   const totalSets = Object.values(d.rows).flat().length;
   const otherDraft = draft && draft.session!==selSession;
   let h = `<div class="chips" role="group" aria-label="Choisir la séance">${PROGRAM.map(s=>`<button type="button" class="chip" data-sess="${s.key}" aria-pressed="${s.key===selSession}">${esc(s.label)} <small>${DAYS[s.dow]}</small></button>`).join("")}</div>`;
-  h += `<section class="hero"><div class="eyebrow">${DAYS[p.dow]} · ${p.ex.length} exercices · ~45 min</div><h2>${esc(p.label)}</h2><div class="meta"><span>${esc(p.focus)}</span><span>${doneSets}/${totalSets} séries faites</span></div></section>`;
+  h += `<section class="hero"><div class="eyebrow">${DAYS[p.dow]} · ${p.ex.length} exercices · ~${estimate(p)} min</div><h2>${esc(p.label)}</h2><div class="meta"><span>${esc(p.focus)}</span><span>${doneSets}/${totalSets} séries faites</span></div></section>`;
   if(otherDraft) h+=`<div class="warm">Une séance <b>${esc(PROGRAM.find(x=>x.key===draft.session).label)}</b> est en cours. Commencer celle-ci l'effacera.</div>`;
-  h += `<div class="warm"><span>Échauffement 10 min : 5 min de vélo ou rameur, puis 2 séries légères du premier exercice.</span></div>`;
+  h += `<div class="warm"><span><b>Échauffement 5 min</b> : 2 min de vélo ou rameur, puis 2 séries légères du premier exercice (15 reps à vide, puis 8 reps à mi-charge).</span></div>`;
   p.ex.forEach(id=>{
     const ex=EX[id], last=lastFor(id), hn=hint(id), rows=d.rows[id];
     const allDone=rows.every(r=>r.done);
@@ -416,7 +426,7 @@ function viewSeance(){
   h += `<section class="card"><h3 style="font-size:20px">Les règles du programme</h3><ul class="rules">
     <li>Finis chaque série à 1 à 3 répétitions de l'échec.</li>
     <li>Toutes les séries au haut de la fourchette : augmente la charge la séance suivante (+1 à 2,5 kg).</li>
-    <li>Repos : le minuteur se lance quand tu valides une série.</li>
+    <li>Repos : le minuteur se lance quand tu valides une série. Note la charge et les reps réellement faites, sinon les conseils de progression seront faux.</li>
     <li>Footing facile le week-end si tu veux, jamais juste avant la séance Bas.</li></ul></section>`;
   return h;
 }
@@ -556,11 +566,17 @@ $("#view").addEventListener("click",async e=>{
     if(!r.done){
       const kgIn=$(`#kg-${id}-${i}`),rpIn=$(`#rp-${id}-${i}`);
       if(r.kg==="") r.kg = kgIn.placeholder || (ex.bw?"0":"");
-      if(r.reps==="") r.reps = String(ex.max);
       if(r.kg===""){kgIn.focus();toast("Indique la charge de cette série");return}
+      if(r.reps===""){rpIn.focus();toast("Indique tes répétitions pour cette série");return}
       r.done=true; saveDraft(); render();
       const allDone=draft.rows[id].every(x=>x.done);
-      startTimer(allDone?120:ex.rest, allDone?"Exercice terminé · change de poste":`${ex.n} · série ${i+2}`);
+      const pairs=PAIRS[selSession]||{}, prog=PROGRAM.find(x=>x.key===selSession);
+      const first=Object.keys(pairs).find(k=>pairs[k]===id);
+      const sessionDone=prog.ex.every(x=>draft.rows[x]&&draft.rows[x].every(y=>y.done));
+      if(sessionDone) startTimer(60,"Séance terminée · appuie sur Terminer");
+      else if(pairs[id]) startTimer(20,`Enchaîne : ${EX[pairs[id]].n}`);
+      else if(first && !draft.rows[first].every(x=>x.done)) startTimer(ex.rest,`Repos · puis ${EX[first].n}, série ${i+2}`);
+      else startTimer(allDone?90:ex.rest, allDone?"Exercice terminé · change de poste":`${ex.n} · série ${i+2}`);
     } else { r.done=false; saveDraft(); render(); }
     return;
   }
