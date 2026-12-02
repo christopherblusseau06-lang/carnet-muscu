@@ -208,6 +208,7 @@ const EX = {
   "pec-deck":     {n:"Pec deck",                    s:3, min:12, max:15, rest:75,  m:"Pecs",    tip:"Serre 1 s en fin de mouvement."},
   "cable-row":    {n:"Rowing poulie assis",         s:3, min:10, max:12, rest:120, m:"Dos",     tip:"Dos droit, tire vers le nombril."},
   "curl":         {n:"Curl biceps",                 s:3, min:10, max:12, rest:75,  m:"Biceps",  tip:"Sans balancer le buste."},
+  "hammer-curl":  {n:"Curl marteau",                s:3, min:10, max:12, rest:75,  m:"Biceps",  tip:"Paumes face à face, coudes collés au corps."},
   "tri-bar":      {n:"Triceps poulie barre",        s:3, min:10, max:12, rest:75,  m:"Triceps", tip:"Coudes collés au corps."},
   "leg-press":    {n:"Presse à cuisses",            s:4, min:8,  max:12, rest:150, m:"Jambes",  tip:"Descends jusqu'à 90° aux genoux, bas du dos collé."},
   "leg-curl":     {n:"Leg curl assis",              s:3, min:10, max:12, rest:90,  m:"Jambes",  tip:"Remonte lentement."},
@@ -290,6 +291,10 @@ const HOW = {
     set:"Debout, pieds largeur de hanches.",
     steps:["Coudes collés au corps.","Monte la charge en contractant les biceps.","Redescends en 2 secondes jusqu'à bras tendus."],
     avoid:"Balancer le buste pour faire monter la charge."},
+  "hammer-curl":{post:"Zone haltères, debout. Sinon : poulie basse avec la corde (« curl marteau à la corde »).",
+    set:"Debout, un haltère dans chaque main le long du corps, paumes tournées vers tes cuisses.",
+    steps:["Coudes collés au corps, ils ne bougent pas.","Monte les haltères en gardant les paumes face à face, comme si tu tenais un marteau.","Serre 1 seconde en haut, puis redescends en 2 secondes jusqu'à bras tendus."],
+    avoid:"Balancer le buste ou avancer les coudes. Tu peux alterner bras droit et bras gauche : note alors les reps d'un seul bras."},
   "tri-bar":{post:"Poulie haute avec la barre droite (ou barre en V).",
     set:"Face à la poulie, coudes le long du corps.",
     steps:["Pousse la barre vers le bas jusqu'à bras tendus.","Serre les triceps 1 seconde en bas.","Remonte jusqu'à avant-bras à l'horizontale."],
@@ -323,7 +328,7 @@ const PROGRAM = [
   {key:"hautA", label:"Haut A", focus:"Pecs prioritaires",           dow:1, ex:["incline","pulldown-wide","chest-press","cable-fly","row-chest","tri-rope","lat-raise"]},
   {key:"bas",   label:"Bas + abdos", focus:"Jambes et sangle",       dow:2, ex:["leg-press","leg-curl","leg-ext","calves","abs-machine","leg-raise"]},
   {key:"hautB", label:"Haut B", focus:"Dos et épaules prioritaires", dow:3, ex:["shoulder-press","pulldown-close","dips","straight-arm","cable-raise","face-pull","incline-curl"]},
-  {key:"hautC", label:"Haut C", focus:"Pecs, épaules, bras",         dow:5, ex:["db-press","pec-deck","cable-row","lat-raise","curl","tri-bar"]}
+  {key:"hautC", label:"Haut C", focus:"Pecs, épaules, bras",         dow:5, ex:["db-press","pec-deck","cable-row","lat-raise","hammer-curl","tri-bar"]}
 ];
 const PAIRS = {hautA:{"tri-rope":"lat-raise"}}; // 1er exercice -> enchaîné avec
 function estimate(p){ // minutes : 5 min d'échauffement + séries (45 s) + repos + 1 min 30 de changement de poste
