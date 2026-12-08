@@ -52,6 +52,10 @@ h1 span{color:var(--accent)}
 .sub{color:var(--muted);font-size:13px}
 .eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .sync{font-size:11px;color:var(--muted);text-align:right}
+.hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}
+.mode-switch{display:inline-flex;background:var(--sunk);border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px}
+.mode-switch button{border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;line-height:1;white-space:nowrap}
+.mode-switch button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
@@ -161,10 +165,16 @@ nav.tabs button[aria-current="page"]{color:var(--accent);background:var(--accent
 <div class="app">
   <header>
     <div>
-      <div class="eyebrow">Programme Haut / Bas · 4 séances</div>
+      <div class="eyebrow" id="hdrSub">Programme Haut / Bas · 4 séances</div>
       <h1>Carnet <span>muscu</span></h1>
     </div>
-    <div class="sync" id="sync">Données sur ce téléphone</div>
+    <div class="hdr-right">
+      <div class="mode-switch" role="group" aria-label="Format de semaine">
+        <button type="button" data-mode="4j" aria-pressed="true">4 j</button>
+        <button type="button" data-mode="3j" aria-pressed="false">3 j</button>
+      </div>
+      <div class="sync" id="sync">Sur ce téléphone</div>
+    </div>
   </header>
   <main id="view"></main>
 </div>
@@ -195,13 +205,13 @@ const EX = {
   "chest-press":  {n:"Développé couché (machine)",  s:3, min:8,  max:12, rest:120, m:"Pecs",    tip:"Poitrine sortie, pas de rebond en bas."},
   "row-chest":    {n:"Rowing buste appuyé",         s:3, min:8,  max:12, rest:120, m:"Dos",     tip:"Torse collé au support, serre les omoplates en fin de tirage."},
   "lat-raise":    {n:"Élévations latérales haltères",s:3,min:12, max:15, rest:75,  m:"Épaules", tip:"Monte jusqu'aux épaules, coudes légèrement fléchis, sans élan."},
-  "tri-rope":     {n:"Extension triceps à la corde",s:3, min:10, max:15, rest:75,  m:"Triceps", tip:"Coudes fixes, écarte la corde en bas. Dans Haut A, enchaîne chaque série avec une série d'élévations latérales, puis repos."},
+  "tri-rope":     {n:"Extension triceps à la corde",s:3, min:10, max:15, rest:75,  m:"Triceps", tip:"Coudes fixes, écarte la corde en bas. Dans Haut A et Haut 1 (3 j), enchaîne chaque série avec les élévations latérales, puis repos."},
   "shoulder-press":{n:"Développé épaules assis",    s:3, min:6,  max:10, rest:150, m:"Épaules", tip:"Dos plaqué au dossier, ne cambre pas."},
   "pulldown-close":{n:"Tirage vertical prise serrée",s:3,min:8, max:12, rest:120, m:"Dos",     tip:"Poignée en V, tire vers le sternum."},
   "dips":         {n:"Dips buste penché",           s:3, min:10, max:15, rest:120, m:"Pecs",    tip:"Penche-toi en avant, descends jusqu'à 90° aux coudes.", bw:true},
   "straight-arm": {n:"Tirage bras tendus à la corde",s:3,min:12, max:15, rest:75,  m:"Dos",     tip:"Bras tendus, ramène la corde vers les cuisses."},
   "cable-raise":  {n:"Élévations latérales poulie", s:3, min:12, max:15, rest:75,  m:"Épaules", tip:"Poulie basse, un bras à la fois."},
-  "face-pull":    {n:"Face pull",                   s:3, min:12, max:15, rest:75,  m:"Épaules", tip:"Corde vers les yeux, coudes hauts, ouvre les mains."},
+  "face-pull":    {n:"Face pull",                   s:3, min:12, max:15, rest:75,  m:"Épaules", tip:"Corde vers les yeux, coudes hauts, ouvre les mains. Dans Haut 2 (3 j), enchaîne avec triceps poulie barre."},
   "incline-curl": {n:"Curl biceps banc incliné",    s:3, min:10, max:12, rest:75,  m:"Biceps",  tip:"Bras le long du corps, ne remonte pas les coudes."},
   "cable-fly":    {n:"Écarté poulie basse vers le haut", s:3, min:12, max:15, rest:75, m:"Pecs", tip:"Poulies basses, monte les mains vers le haut de la poitrine."},
   "db-press":     {n:"Développé couché haltères",   s:3, min:8,  max:12, rest:120, m:"Pecs",    tip:"Charge par haltère. Descends bas, étirement en bas."},
@@ -240,7 +250,7 @@ const HOW = {
     steps:["Coudes légèrement fléchis et fixes.","Monte les bras sur les côtés jusqu'à hauteur d'épaules.","Redescends en 2 secondes sans laisser tomber."],
     avoid:"Prendre de l'élan avec le buste, hausser les épaules, monter plus haut que les épaules."},
   "tri-rope":{post:"Poulie haute (souvent sur le « Cable Crossover » ou la poulie double), avec la corde.",
-    set:"Face à la poulie, pieds écartés, léger penché en avant. Dans Haut A : enchaîne chaque série avec une série d'élévations latérales, puis prends ton repos.",
+    set:"Face à la poulie, pieds écartés, léger penché en avant. Dans Haut A et Haut 1 (3 j) : enchaîne chaque série avec une série d'élévations latérales, puis prends ton repos.",
     steps:["Coudes collés aux côtes, ils ne bougent pas.","Pousse la corde vers le bas et écarte les mains en bas.","Remonte jusqu'à avant-bras à l'horizontale, pas plus."],
     avoid:"Coudes qui avancent, buste qui se penche pour pousser avec le poids du corps."},
   "shoulder-press":{post:"« Shoulder Press » (presse épaules assise). Sinon : banc à dossier droit + haltères.",
@@ -264,7 +274,7 @@ const HOW = {
     steps:["Tiens la poignée avec la main la plus éloignée de la poulie.","Monte le bras sur le côté jusqu'à hauteur d'épaule.","Redescends lentement. Fais toutes les reps d'un bras, puis l'autre. Note les reps d'un seul bras."],
     avoid:"Pencher le buste pour aider le mouvement."},
   "face-pull":{post:"Poulie haute réglée à hauteur des yeux, avec la corde. Assis par terre ou debout.",
-    set:"Prends la corde paumes vers le bas, bras tendus devant.",
+    set:"Prends la corde paumes vers le bas, bras tendus devant. Dans Haut 2 (3 j) : enchaîne chaque série avec une série de triceps poulie barre (même poulie haute), puis prends ton repos.",
     steps:["Tire la corde vers tes yeux en montant les coudes à hauteur d'épaules.","En fin de mouvement, écarte les mains de chaque côté de la tête.","Tiens 1 seconde, puis relâche lentement."],
     avoid:"Charge trop lourde qui te fait tirer avec le dos : c'est un exercice léger et précis."},
   "incline-curl":{post:"Banc réglable incliné à 45-60° + haltères.",
@@ -324,13 +334,26 @@ const HOW = {
     steps:["Monte les genoux vers la poitrine.","En haut, enroule légèrement le bassin vers l'avant.","Redescends lentement sans balancer."],
     avoid:"Balancer les jambes. Pour progresser : jambes plus tendues ou plus lent. Pas de chaise romaine dans ta salle ? Fais-le allongé sur un banc plat ou au sol : dos collé, jambes montées à la verticale puis redescendues lentement, sans toucher le sol."}
 };
-const PROGRAM = [
-  {key:"hautA", label:"Haut A", focus:"Pecs prioritaires",           dow:1, ex:["incline","pulldown-wide","chest-press","cable-fly","row-chest","tri-rope","lat-raise"]},
-  {key:"bas",   label:"Bas + abdos", focus:"Jambes et sangle",       dow:2, ex:["leg-press","leg-curl","leg-ext","calves","abs-machine","leg-raise"]},
-  {key:"hautB", label:"Haut B", focus:"Dos et épaules prioritaires", dow:3, ex:["shoulder-press","pulldown-close","dips","straight-arm","cable-raise","face-pull","incline-curl"]},
-  {key:"hautC", label:"Haut C", focus:"Pecs, épaules, bras",         dow:5, ex:["db-press","pec-deck","cable-row","lat-raise","hammer-curl","tri-bar"]}
-];
-const PAIRS = {hautA:{"tri-rope":"lat-raise"}}; // 1er exercice -> enchaîné avec
+const PROGRAMS = {
+  "4j": [
+    {key:"hautA", label:"Haut A",      focus:"Pecs prioritaires",           dow:1, dayTag:"Lun", ex:["incline","pulldown-wide","chest-press","cable-fly","row-chest","tri-rope","lat-raise"]},
+    {key:"bas",   label:"Bas + abdos", focus:"Jambes et sangle",            dow:2, dayTag:"Mar", ex:["leg-press","leg-curl","leg-ext","calves","abs-machine","leg-raise"]},
+    {key:"hautB", label:"Haut B",      focus:"Dos et épaules prioritaires", dow:3, dayTag:"Mer", ex:["shoulder-press","pulldown-close","dips","straight-arm","cable-raise","face-pull","incline-curl"]},
+    {key:"hautC", label:"Haut C",      focus:"Pecs, épaules, bras",         dow:5, dayTag:"Ven", ex:["db-press","pec-deck","cable-row","lat-raise","hammer-curl","tri-bar"]}
+  ],
+  "3j": [
+    {key:"haut1_3j", label:"Haut 1",      histLabel:"Haut 1 (3 j)", focus:"Pecs, dos & bras · 2 RIR",                  dow:1, dayTag:"J1", ex:["incline","pulldown-wide","chest-press","row-chest","tri-rope","lat-raise","hammer-curl"]},
+    {key:"bas",      label:"Bas + abdos", histLabel:"Bas + abdos",  focus:"Jambes & repos haut du corps",              dow:2, dayTag:"J2", ex:["leg-press","leg-curl","leg-ext","calves","abs-machine","leg-raise"]},
+    {key:"haut2_3j", label:"Haut 2",      histLabel:"Haut 2 (3 j)", focus:"Rappel pecs, dos, épaules & bras · 1 RIR",  dow:3, dayTag:"J3", ex:["db-press","pulldown-close","pec-deck","cable-row","cable-raise","face-pull","tri-bar","incline-curl"]}
+  ]
+};
+const PAIRS = {
+  hautA:    {"tri-rope":"lat-raise"},
+  haut1_3j: {"tri-rope":"lat-raise"},
+  haut2_3j: {"face-pull":"tri-bar"}
+}; // 1er exercice -> enchaîné avec
+function curProgram(){return PROGRAMS[mode]||PROGRAMS["4j"]}
+function findSession(key){return curProgram().find(x=>x.key===key)||PROGRAMS["4j"].find(x=>x.key===key)||PROGRAMS["3j"].find(x=>x.key===key)}
 function estimate(p){ // minutes : 5 min d'échauffement + séries (45 s) + repos + 1 min 30 de changement de poste
   const pairs=PAIRS[p.key]||{}, firsts=Object.keys(pairs), seconds=Object.values(pairs);
   let t=300;
@@ -346,6 +369,7 @@ const MUSCLES = ["Pecs","Dos","Épaules","Biceps","Triceps","Jambes","Abdos"];
 /* ---------- State ---------- */
 let logs = [];          // {id,date,session,entries:{exId:[{kg,reps}]}}
 let draft = null;       // {session, rows:{exId:[{kg,reps,done}]}}
+let mode = "4j";        // "4j" (4 jours Haut/Bas) | "3j" (3 jours consécutifs Haut/Bas/Haut)
 let tab = "seance";
 let selSession = null;
 let progEx = "incline";
@@ -357,15 +381,24 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 
 logs = lsGet("cm-logs",[]);
 draft = lsGet("cm-draft",null);
+mode = lsGet("cm-mode","4j");
+if(!PROGRAMS[mode]) mode="4j";
 
 function todaySession(){
+  const prog = curProgram();
+  if(mode==="3j"){
+    const ws = weekStart();
+    const weekLogs = logs.filter(l=>new Date(l.date)>=ws);
+    const next = prog.find(p=>!weekLogs.some(l=>l.session===p.key));
+    return (next||prog[0]).key;
+  }
   const dow = new Date().getDay();
-  const s = PROGRAM.find(p=>p.dow===dow);
+  const s = prog.find(p=>p.dow===dow);
   if (s) return s.key;
-  const next = PROGRAM.find(p=>p.dow>dow) || PROGRAM[0];
+  const next = prog.find(p=>p.dow>dow) || prog[0];
   return next.key;
 }
-selSession = draft ? draft.session : todaySession();
+selSession = (draft && curProgram().some(p=>p.key===draft.session)) ? draft.session : todaySession();
 
 /* ---------- Helpers ---------- */
 const $ = s=>document.querySelector(s);
@@ -387,7 +420,7 @@ function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTi
 
 function ensureDraft(){
   if(draft && draft.session===selSession) return draft;
-  const p=PROGRAM.find(x=>x.key===selSession);
+  const p=findSession(selSession);
   const rows={};
   p.ex.forEach(id=>{rows[id]=Array.from({length:EX[id].s},()=>({kg:"",reps:"",done:false}))});
   return {session:selSession,rows,fresh:true};
@@ -396,23 +429,29 @@ function saveDraft(){ if(draft){draft.fresh=false;lsSet("cm-draft",draft)} else 
 
 /* ---------- Views ---------- */
 function viewSeance(){
-  const p=PROGRAM.find(x=>x.key===selSession);
+  const prog = curProgram();
+  const p = prog.find(x=>x.key===selSession) || prog[0];
+  selSession = p.key;
   const d = (draft && draft.session===selSession) ? draft : ensureDraft();
   p.ex.forEach(id=>{ if(!d.rows[id]) d.rows[id]=Array.from({length:EX[id].s},()=>({kg:"",reps:"",done:false})) });
-  const doneSets = Object.values(d.rows).flat().filter(r=>r.done).length;
-  const totalSets = Object.values(d.rows).flat().length;
+  const doneSets = p.ex.reduce((n,id)=>n+d.rows[id].filter(r=>r.done).length,0);
+  const totalSets = p.ex.reduce((n,id)=>n+d.rows[id].length,0);
   const otherDraft = draft && draft.session!==selSession;
-  let h = `<div class="chips" role="group" aria-label="Choisir la séance">${PROGRAM.map(s=>`<button type="button" class="chip" data-sess="${s.key}" aria-pressed="${s.key===selSession}">${esc(s.label)} <small>${DAYS[s.dow]}</small></button>`).join("")}</div>`;
-  h += `<section class="hero"><div class="eyebrow">${DAYS[p.dow]} · ${p.ex.length} exercices · ~${estimate(p)} min</div><h2>${esc(p.label)}</h2><div class="meta"><span>${esc(p.focus)}</span><span>${doneSets}/${totalSets} séries faites</span></div></section>`;
-  if(otherDraft) h+=`<div class="warm">Une séance <b>${esc(PROGRAM.find(x=>x.key===draft.session).label)}</b> est en cours. Commencer celle-ci l'effacera.</div>`;
+  const otherSess = otherDraft ? findSession(draft.session) : null;
+  const pairs = PAIRS[p.key]||{};
+  let h = `<div class="chips" role="group" aria-label="Choisir la séance">${prog.map(s=>`<button type="button" class="chip" data-sess="${s.key}" aria-pressed="${s.key===selSession}">${esc(s.label)} <small>${esc(s.dayTag||DAYS[s.dow])}</small></button>`).join("")}</div>`;
+  h += `<section class="hero"><div class="eyebrow">${esc(p.dayTag||DAYS[p.dow])} · ${p.ex.length} exercices · ~${estimate(p)} min</div><h2>${esc(p.label)}</h2><div class="meta"><span>${esc(p.focus)}</span><span>${doneSets}/${totalSets} séries faites</span></div></section>`;
+  if(otherDraft) h+=`<div class="warm">Une séance <b>${esc(otherSess?(otherSess.histLabel||otherSess.label):draft.session)}</b> est en cours. Commencer celle-ci l'effacera.</div>`;
   h += `<div class="warm"><span><b>Échauffement 5 min</b> : 2 min de vélo ou rameur, puis 2 séries légères du premier exercice (15 reps à vide, puis 8 reps à mi-charge).</span></div>`;
   p.ex.forEach(id=>{
     const ex=EX[id], last=lastFor(id), hn=hint(id), rows=d.rows[id];
     const allDone=rows.every(r=>r.done);
+    const pairedWith = pairs[id];
+    const pairedAfter = Object.keys(pairs).find(k=>pairs[k]===id);
     h+=`<article class="ex${allDone?" done":""}">
       <div class="ex-head"><div style="min-width:0"><div class="eyebrow">${ex.m}</div><h3>${esc(ex.n)}</h3></div>
       <div class="ex-target">${ex.s} × ${ex.min}-${ex.max}<small>repos ${Math.floor(ex.rest/60)}:${String(ex.rest%60).padStart(2,"0")}</small></div></div>
-      <div class="tags"><span class="tag ${hn.cls}">${hn.t}</span>${last?`<span class="last">Dernière fois : <b>${last.sets.map(s=>(ex.bw&&!s.kg?"PDC":fmtKg(s.kg)+" kg")+" × "+s.reps).join(" · ")}</b></span>`:""}</div>
+      <div class="tags"><span class="tag ${hn.cls}">${hn.t}</span>${pairedWith?`<span class="tag ok">Enchaîné avec ${esc(EX[pairedWith].n)}</span>`:""}${pairedAfter?`<span class="tag ok">Enchaîné après ${esc(EX[pairedAfter].n)}</span>`:""}${last?`<span class="last">Dernière fois : <b>${last.sets.map(s=>(ex.bw&&!s.kg?"PDC":fmtKg(s.kg)+" kg")+" × "+s.reps).join(" · ")}</b></span>`:""}</div>
       <div class="sets"><span class="h">Série</span><span class="h">${ex.bw?"Lest":"Charge"}</span><span class="h">Reps</span><span></span>
       ${rows.map((r,i)=>{
         const ph = last && last.sets[i] ? last.sets[i] : (last? last.sets[last.sets.length-1] : null);
@@ -430,9 +469,10 @@ function viewSeance(){
   if(draft && draft.session===selSession && !draft.fresh) h+=`<button type="button" class="btn ghost" id="discard">Abandonner la séance en cours</button>`;
   h += `<section class="card"><h3 style="font-size:20px">Les règles du programme</h3><ul class="rules">
     <li>Finis chaque série à 1 à 3 répétitions de l'échec.</li>
+    ${mode==="3j"?"<li><b>Mode 3 jours consécutifs</b> : garde 2 reps en réserve en Haut 1 (J1) pour garder les épaules fraîches, puis pousse à 1 rep en réserve en Haut 2 (J3) avant tes 4 jours de repos.</li>":""}
     <li>Toutes les séries au haut de la fourchette : augmente la charge la séance suivante (+1 à 2,5 kg).</li>
     <li>Repos : le minuteur se lance quand tu valides une série. Note la charge et les reps réellement faites, sinon les conseils de progression seront faux.</li>
-    <li>Footing facile le week-end si tu veux, jamais juste avant la séance Bas.</li></ul></section>`;
+    <li>Footing facile sur tes jours de repos si tu veux, jamais juste avant la séance Bas.</li></ul></section>`;
   return h;
 }
 
@@ -450,31 +490,52 @@ function howBlock(id){
 const openHow=new Set();
 
 function viewSemaine(){
+  const prog = curProgram();
   const ws=weekStart(), now=new Date();
   const weekLogs=logs.filter(l=>new Date(l.date)>=ws);
-  const order=[1,2,3,4,5,6,0];
-  let h=`<section class="hero"><div class="eyebrow">Semaine du ${ws.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}</div><h2>Ta semaine</h2></section><div class="week">`;
-  order.forEach(dow=>{
-    const s=PROGRAM.find(p=>p.dow===dow);
-    const isToday=now.getDay()===dow;
-    if(s){
-      const done=weekLogs.some(l=>l.session===s.key);
-      h+=`<div class="day${isToday?" today":""}"><div class="d">${DAYS[dow]}</div><div><div class="s">${esc(s.label)}</div><div class="f">${esc(s.focus)}</div></div><span class="state ${done?"done":"todo"}">${done?"Fait":"À faire"}</span></div>`;
-    } else {
-      const f = (dow===6||dow===0)?"Repos · footing facile possible":"Repos";
-      h+=`<div class="day rest${isToday?" today":""}"><div class="d">${DAYS[dow]}</div><div><div class="s">Repos</div><div class="f">${f}</div></div><span></span></div>`;
-    }
-  });
+  let h=`<section class="hero"><div class="eyebrow">Semaine du ${ws.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})} · Mode ${mode==="3j"?"3 jours consécutifs":"4 jours"}</div><h2>Ta semaine</h2></section><div class="week">`;
+  if(mode==="3j"){
+    const nextTodo = prog.find(s=>!weekLogs.some(l=>l.session===s.key));
+    prog.forEach(s=>{
+      const doneLog = weekLogs.find(l=>l.session===s.key);
+      const isNext = nextTodo && nextTodo.key===s.key;
+      h+=`<div class="day${isNext?" today":""}"><div class="d">${esc(s.dayTag)}</div><div><div class="s">${esc(s.label)}</div><div class="f">${esc(s.focus)}${doneLog?" · "+relDate(doneLog.date):""}</div></div><span class="state ${doneLog?"done":"todo"}">${doneLog?"Fait":"À faire"}</span></div>`;
+    });
+    h+=`<div class="day rest"><div class="d">J4–7</div><div><div class="s">Repos (4 jours)</div><div class="f">3 jours consécutifs au choix · footings possibles sur les jours de repos</div></div><span></span></div>`;
+  } else {
+    const order=[1,2,3,4,5,6,0];
+    order.forEach(dow=>{
+      const s=prog.find(p=>p.dow===dow);
+      const isToday=now.getDay()===dow;
+      if(s){
+        const done=weekLogs.some(l=>l.session===s.key);
+        h+=`<div class="day${isToday?" today":""}"><div class="d">${DAYS[dow]}</div><div><div class="s">${esc(s.label)}</div><div class="f">${esc(s.focus)}</div></div><span class="state ${done?"done":"todo"}">${done?"Fait":"À faire"}</span></div>`;
+      } else {
+        const f = (dow===6||dow===0)?"Repos · footing facile possible":"Repos";
+        h+=`<div class="day rest${isToday?" today":""}"><div class="d">${DAYS[dow]}</div><div><div class="s">Repos</div><div class="f">${f}</div></div><span></span></div>`;
+      }
+    });
+  }
   h+=`</div>`;
-  // volume par muscle
+  // volume par muscle (toutes les séances de la semaine comptent, quel que soit le mode)
   const planned={}, done={};
   MUSCLES.forEach(m=>{planned[m]=0;done[m]=0});
-  PROGRAM.forEach(p=>p.ex.forEach(id=>planned[EX[id].m]+=EX[id].s));
+  prog.forEach(p=>p.ex.forEach(id=>planned[EX[id].m]+=EX[id].s));
   weekLogs.forEach(l=>Object.entries(l.entries).forEach(([id,sets])=>{if(EX[id])done[EX[id].m]+=sets.length}));
-  const mx=Math.max(...MUSCLES.map(m=>planned[m]));
+  const mx=Math.max(...MUSCLES.map(m=>Math.max(planned[m],done[m])),1);
   h+=`<section class="card"><div class="split"><h3 style="font-size:22px">Séries par muscle</h3><span class="sub">faites / prévues</span></div><div class="bars">${MUSCLES.map(m=>`<div class="bar"><span>${m}</span><div class="track" role="img" aria-label="${m} : ${done[m]} séries sur ${planned[m]}"><div class="fill" style="width:${Math.min(100,done[m]/mx*100)}%"></div><div style="position:absolute;top:0;bottom:0;left:${planned[m]/mx*100}%;width:2px;background:var(--muted);opacity:.5"></div></div><span class="v"><b>${done[m]}</b> / ${planned[m]}</span></div>`).join("")}</div>
-  <div class="sub">Le trait marque l'objectif hebdo. Les pecs sont ton point faible : ils ont le plus de volume.</div></section>`;
+  <div class="sub">${mode==="3j"?"Le trait marque l'objectif hebdo (mode 3 jours). Pecs, dos, épaules et bras passent 2 fois dans la semaine.":"Le trait marque l'objectif hebdo (mode 4 jours). Les pecs sont ton point faible : ils ont le plus de volume."}</div></section>`;
   return h;
+}
+
+function allProgressExercises(){
+  const activeIds = new Set();
+  Object.values(PROGRAMS).forEach(prog=>prog.forEach(p=>p.ex.forEach(id=>activeIds.add(id))));
+  logs.forEach(l=>Object.keys(l.entries||{}).forEach(id=>{if(EX[id])activeIds.add(id)}));
+  return MUSCLES.map(m=>({
+    m,
+    ids: Object.keys(EX).filter(id=>EX[id].m===m && activeIds.has(id))
+  })).filter(g=>g.ids.length);
 }
 
 function viewProgres(){
@@ -482,11 +543,13 @@ function viewProgres(){
   const ws=weekStart(); const month=new Date(); month.setDate(1); month.setHours(0,0,0,0);
   const nMonth=all.filter(l=>new Date(l.date)>=month).length;
   const nWeek=all.filter(l=>new Date(l.date)>=ws).length;
-  const usedIds=Object.keys(EX);
-  let h=`<section class="hero"><div class="eyebrow">Suivi</div><h2>Progrès</h2></section>
-  <div class="stats"><div class="stat"><div class="k">${nWeek}/4</div><div class="l">séances cette semaine</div></div><div class="stat"><div class="k">${nMonth}</div><div class="l">séances ce mois</div></div><div class="stat"><div class="k">${all.length}</div><div class="l">séances au total</div></div></div>
-  <label class="eyebrow" for="progEx">Exercice</label>
-  <select id="progEx">${PROGRAM.map(p=>`<optgroup label="${esc(p.label)}">${p.ex.map(id=>`<option value="${id}"${id===progEx?" selected":""}>${esc(EX[id].n)}</option>`).join("")}</optgroup>`).join("")}</select>`;
+  const groups=allProgressExercises();
+  const counts={};
+  all.forEach(l=>Object.entries(l.entries||{}).forEach(([id,s])=>{if(s&&s.length)counts[id]=(counts[id]||0)+1}));
+  let h=`<section class="hero"><div class="eyebrow">Suivi · 4 j et 3 j réunis</div><h2>Progrès</h2></section>
+  <div class="stats"><div class="stat"><div class="k">${nWeek}/${curProgram().length}</div><div class="l">séances cette semaine</div></div><div class="stat"><div class="k">${nMonth}</div><div class="l">séances ce mois</div></div><div class="stat"><div class="k">${all.length}</div><div class="l">séances au total</div></div></div>
+  <label class="eyebrow" for="progEx">Exercice (tous programmes confondus)</label>
+  <select id="progEx">${groups.map(g=>`<optgroup label="${esc(g.m)}">${g.ids.map(id=>`<option value="${id}"${id===progEx?" selected":""}>${esc(EX[id].n)}${counts[id]?" ("+counts[id]+")":""}</option>`).join("")}</optgroup>`).join("")}</select>`;
   const pts=[...all].reverse().filter(l=>l.entries[progEx]&&l.entries[progEx].length).map(l=>{
     const sets=l.entries[progEx]; const top=sets.reduce((a,b)=>(b.kg>a.kg||(b.kg===a.kg&&b.reps>a.reps))?b:a);
     return {date:l.date,kg:top.kg,reps:top.reps,vol:sets.reduce((s,x)=>s+x.kg*x.reps,0)};
@@ -495,10 +558,10 @@ function viewProgres(){
   h+=`<section class="card"><h3 style="font-size:22px">Historique</h3><div class="hist">`;
   if(!all.length) h+=`<div class="empty">Aucune séance enregistrée. Termine ta première séance dans l'onglet Séance.</div>`;
   all.slice(0,30).forEach(l=>{
-    const p=PROGRAM.find(x=>x.key===l.session);
+    const p=findSession(l.session);
     const nSets=Object.values(l.entries).flat().length;
     const confirm=pendingDelete===l.id;
-    h+=`<div class="hist-row"><div class="t"><b>${esc(p?p.label:l.session)}</b><span>${relDate(l.date)} · ${nSets} séries</span></div><button type="button" class="btn small ${confirm?"danger":"ghost"}" data-del="${l.id}">${confirm?"Confirmer":"Supprimer"}</button></div>`;
+    h+=`<div class="hist-row"><div class="t"><b>${esc(p?(p.histLabel||p.label):l.session)}</b><span>${relDate(l.date)} · ${nSets} séries</span></div><button type="button" class="btn small ${confirm?"danger":"ghost"}" data-del="${l.id}">${confirm?"Confirmer":"Supprimer"}</button></div>`;
   });
   h+=`</div></section>`;
   h+=`<section class="card"><h3 style="font-size:22px">Sauvegarde</h3><div class="sub">Tes séances sont enregistrées sur ce téléphone. Exporte une sauvegarde de temps en temps (dans Fichiers ou iCloud) pour ne rien perdre si tu changes de téléphone.</div>
@@ -531,6 +594,8 @@ function chart(pts){
 
 function render(){
   const v=$("#view");
+  $("#hdrSub").textContent = mode==="3j" ? "3 jours consécutifs · Haut / Bas / Haut" : "Programme Haut / Bas · 4 séances";
+  document.querySelectorAll(".mode-switch button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode?"true":"false"));
   v.innerHTML = tab==="seance"?viewSeance():tab==="semaine"?viewSemaine():viewProgres();
   v.style.display="flex";v.style.flexDirection="column";v.style.gap="16px";
   document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===tab?"page":"false"));
@@ -558,6 +623,12 @@ $("#tMinus").onclick=()=>{tEnd-=15000;tick()};
 $("#tStop").onclick=()=>{clearInterval(tInt);$("#timer").hidden=true};
 
 /* ---------- Events ---------- */
+document.querySelector(".mode-switch").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-mode]"); if(!b||b.dataset.mode===mode)return;
+  mode=b.dataset.mode; lsSet("cm-mode",mode);
+  if(!curProgram().some(p=>p.key===selSession)) selSession=todaySession();
+  render(); toast(mode==="3j"?"Mode 3 jours consécutifs":"Mode 4 jours");
+});
 document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.tab;pendingDelete=null;render();window.scrollTo(0,0)});
 
 $("#view").addEventListener("click",async e=>{
@@ -575,7 +646,7 @@ $("#view").addEventListener("click",async e=>{
       if(r.reps===""){rpIn.focus();toast("Indique tes répétitions pour cette série");return}
       r.done=true; saveDraft(); render();
       const allDone=draft.rows[id].every(x=>x.done);
-      const pairs=PAIRS[selSession]||{}, prog=PROGRAM.find(x=>x.key===selSession);
+      const pairs=PAIRS[selSession]||{}, prog=findSession(selSession);
       const first=Object.keys(pairs).find(k=>pairs[k]===id);
       const sessionDone=prog.ex.every(x=>draft.rows[x]&&draft.rows[x].every(y=>y.done));
       if(sessionDone) startTimer(60,"Séance terminée · appuie sur Terminer");
